@@ -203,3 +203,88 @@ def render_player_comparison(player_a, player_b):
         """)
 
     st.html("".join(rows))
+
+EVENT_DETAILS = {
+    "Goal": "Gol",
+    "Off T": "Para fora",
+    "Wayward": "Sem direção",
+    "Blocked": "Bloqueada",
+    "Saved": "Defendida",
+    "Post": "Na trave",
+    "Saved to Post": "Defendida na trave",
+    "Saved Off Target": "Defendida fora do alvo",
+    "Yellow Card": "Cartão amarelo",
+    "Red Card": "Cartão vermelho",
+    "Second Yellow": "Segundo cartão amarelo"
+}
+
+PERIOD_LABELS = {
+    1: "Primeiro tempo",
+    2: "Segundo tempo",
+    3: "Primeira prorrogação",
+    4: "Segunda prorrogação"
+}
+
+
+def render_event_explorer(events, teams):
+    """Exibe eventos com filtros interativos."""
+
+    st.subheader("Explorador de eventos")
+
+    col1, col2, col3 = st.columns(3)
+
+    selected_teams = col1.multiselect("Equipes", options=teams)
+
+    selected_events = col2.multiselect(
+        "Tipos de evento",
+        options=events["event"].unique().tolist()
+    )
+
+    selected_periods = col3.multiselect(
+        "Períodos",
+        options=sorted(events["period"].unique().tolist()),
+        format_func=lambda value: PERIOD_LABELS.get(value, str(value))
+    )
+
+    filtered = events.copy()
+
+    if selected_teams:
+        filtered = filtered[filtered["team"].isin(selected_teams)]
+
+    if selected_events:
+
+        if "Gol" in selected_events:
+            selected_events = selected_events + ["Gol contra"]
+
+        filtered = filtered[filtered["event"].isin(selected_events)]
+
+    if selected_periods:
+        filtered = filtered[filtered["period"].isin(selected_periods)]
+
+    filtered["detail"] = filtered["detail"].replace(EVENT_DETAILS)
+    filtered["period"] = filtered["period"].map(PERIOD_LABELS)
+    filtered["player"] = filtered["player"].replace("", "Não identificado")
+
+    filtered["tempo"] = (
+        filtered["minute"].astype(str)
+        + ":"
+        + filtered["second"].astype(str).str.zfill(2)
+    )
+
+    filtered = filtered[
+        ["period", "tempo", "team", "player", "event", "detail"]
+    ].rename(columns={
+        "period": "Período",
+        "tempo": "Tempo",
+        "team": "Equipe",
+        "player": "Jogador",
+        "event": "Evento",
+        "detail": "Detalhes"
+    })
+
+    st.caption(f"{len(filtered)} de {len(events)} eventos encontrados")
+
+    if filtered.empty:
+        st.info("Nenhum evento corresponde aos filtros selecionados.")
+    else:
+        st.dataframe(filtered, hide_index=True, width="stretch")

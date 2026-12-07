@@ -4,8 +4,10 @@ from app.core.analytics import (get_key_events, get_player_stats, get_player_pro
 from app.core.llm import summarize_match, narrate_match
 from app.agent.react_agent import ask_match
 
-from app.ui.components import (load_styles, render_header, render_scoreboard, render_kpis, render_player_card, render_player_comparison)
+from app.ui.components import (load_styles, render_header, render_scoreboard, render_kpis, render_player_card, render_player_comparison, render_event_explorer)
 from app.ui.charts import (shot_map, team_comparison, match_timeline, player_ranking, passing_chart, player_radar)
+
+from app.core.data import (get_competitions, get_matches)
 
 st.set_page_config(page_title="Football Match Analytics", page_icon="⚽", layout="wide")
 
@@ -17,14 +19,59 @@ render_header()
 
 st.sidebar.header("Configurações")
 
-match_id = st.sidebar.number_input(
-    "ID da partida",
-    min_value=1,
-    value=8658,
-    step=1
-)
+selection_mode = st.sidebar.radio("Forma de seleção", ["Por ID", "Por competição"])
 
-if st.sidebar.button("Carregar partida", type="primary"):
+match_id = None
+
+if selection_mode == "Por ID":
+
+    match_id = st.sidebar.number_input(
+        "ID da partida",
+        min_value=1,
+        value=8658,
+        step=1
+    )
+
+else:
+
+    try:
+        competitions = get_competitions().sort_values(["competition_name", "season_name"])
+
+        competition_options = {
+            (int(row.competition_id), int(row.season_id)):
+            f"{row.competition_name} — {row.season_name} ({row.competition_gender})"
+            for row in competitions.itertuples()
+        }
+
+        selected = st.sidebar.selectbox(
+            "Competição e temporada",
+            options=list(competition_options),
+            format_func=lambda value: competition_options[value]
+        )
+
+        if selected is not None:
+
+            matches = get_matches(*selected).sort_values("match_date", ascending=False)
+
+            match_options = {
+                int(row.match_id):
+                f"{row.home_team} {row.home_score} × {row.away_score} {row.away_team} | {row.match_date}"
+                for row in matches.itertuples()
+            }
+
+            match_id = st.sidebar.selectbox(
+                "Partida",
+                options=list(match_options),
+                format_func=lambda value: match_options[value]
+            )
+
+            if match_id is not None:
+                st.sidebar.caption(f"ID da partida: {match_id}")
+
+    except Exception:
+        st.sidebar.error("Não foi possível consultar as partidas disponíveis.")
+
+if st.sidebar.button("Carregar partida", type="primary", disabled=match_id is None):
 
     try:
         with st.spinner("Carregando dados da partida..."):
@@ -175,13 +222,8 @@ with tab_overview:
             key="match_player_ranking"
         )
 
-    st.subheader("Principais eventos")
-
-    st.dataframe(
-        events,
-        hide_index=True,
-        width="stretch"
-    )
+    with st.container(border=True):
+        render_event_explorer(events, teams)
 
     st.subheader("Resumo da partida")
 
@@ -197,7 +239,11 @@ with tab_overview:
             st.error("Não foi possível gerar o resumo.")
 
     if st.session_state.get("summary"):
-        st.markdown(st.session_state["summary"])
+
+        with st.container(border=True):
+            st.markdown("#### Análise da partida")
+            st.caption("Gerado por IA com base nos eventos registrados pela StatsBomb.")
+            st.markdown(st.session_state["summary"])
 
 
 # Jogadores que participaram da partida
@@ -353,13 +399,14 @@ with tab_narration:
         "Técnico": "tecnico"
     }
 
-    selected_style = st.radio(
+    selected_style = st.segmented_control(
         "Estilo de narração",
         options=list(styles),
-        horizontal=True
+        default="Formal",
+        selection_mode="single"
     )
 
-    if st.button("Gerar narração"):
+    if st.button("Gerar narração", disabled=selected_style is None):
 
         try:
             with st.spinner("Gerando narração..."):
@@ -375,12 +422,11 @@ with tab_narration:
             st.error("Não foi possível gerar a narração.")
 
     if st.session_state.get("narration"):
-        st.caption(
-            f"Estilo gerado: "
-            f"{st.session_state['narration_style']}"
-        )
 
-        st.markdown(st.session_state["narration"])
+        with st.container(border=True):
+            st.markdown("#### Narração da partida")
+            st.caption(f"Estilo: {st.session_state['narration_style']}")
+            st.markdown(st.session_state["narration"])
 
 
 # Aba 5 — Assistente IA
