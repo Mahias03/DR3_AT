@@ -5,12 +5,9 @@ from app.core.llm import summarize_match, narrate_match
 from app.agent.react_agent import ask_match
 
 from app.ui.components import (load_styles, render_header, render_scoreboard, render_kpis)
+from app.ui.charts import (shot_map, team_comparison, match_timeline, player_ranking)
 
-st.set_page_config(
-    page_title="Football Match Analytics",
-    page_icon="⚽",
-    layout="wide"
-)
+st.set_page_config(page_title="Football Match Analytics", page_icon="⚽", layout="wide")
 
 load_styles()
 render_header()
@@ -99,6 +96,84 @@ with tab_overview:
         assists=stats["assists"].sum(),
         cards=events["event"].eq("Cartão").sum()
     )
+
+    # Dashboard de análise da partida
+
+    col_left, col_right = st.columns([1, 1])
+
+    with col_left:
+
+        with st.container(border=True):
+
+            st.subheader("Mapa de finalizações")
+
+            st.plotly_chart(
+                shot_map(match_id, teams),
+                width="stretch",
+                theme=None,
+                key="match_shot_map"
+            )
+
+            st.caption("○ Finalização sem gol | ◇ Gol")
+
+    with col_right:
+
+        with st.container(border=True):
+
+            st.subheader("Estatísticas das equipes")
+
+            st.plotly_chart(
+                team_comparison(stats, events, teams),
+                width="stretch",
+                theme=None,
+                key="match_team_comparison"
+            )
+
+    # Linha do tempo
+
+    with st.container(border=True):
+
+        st.subheader("Linha do tempo")
+
+        st.plotly_chart(
+            match_timeline(events, teams),
+            width="stretch",
+            theme=None,
+            key="match_timeline"
+        )
+
+    # Ranking de jogadores
+
+    with st.container(border=True):
+
+        st.subheader("Destaques da partida")
+
+        ranking_metrics = {
+            "Passes": "passes",
+            "Finalizações": "shots",
+            "Gols": "goals",
+            "Assistências": "assists",
+            "Tentativas de desarme": "tackles",
+            "Interceptações": "interceptions"
+        }
+
+        selected_metric = st.selectbox(
+            "Estatística do ranking",
+            options=list(ranking_metrics),
+            key="ranking_metric"
+        )
+
+        st.plotly_chart(
+            player_ranking(
+                stats,
+                ranking_metrics[selected_metric],
+                selected_metric,
+                teams
+            ),
+            width="stretch",
+            theme=None,
+            key="match_player_ranking"
+        )
 
     st.subheader("Principais eventos")
 
