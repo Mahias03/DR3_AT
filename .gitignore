@@ -1,0 +1,19 @@
+# Ambiente virtual
+.venv/
+
+# Variáveis de ambiente e credenciais
+.env
+
+# Arquivos temporários do Python
+__pycache__/
+*.pyc
+
+# Cache dos testes
+.pytest_cache/
+
+# Configurações locais
+.vscode/
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
