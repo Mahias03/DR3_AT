@@ -3,6 +3,10 @@ from functools import lru_cache
 import pandas as pd
 from statsbombpy import sb
 
+import warnings
+from statsbombpy.api_client import NoAuthWarning
+
+warnings.filterwarnings("ignore", category=NoAuthWarning)
 
 @lru_cache(maxsize=1)
 def get_competitions() -> pd.DataFrame:
