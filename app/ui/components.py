@@ -117,3 +117,89 @@ def render_kpis(goals, shots, assists, cards):
         {cards_html}
     </div>
     """)
+
+def render_player_card(profile, color="purple"):
+    """Exibe o cartão de identificação do jogador."""
+
+    name = str(profile["player"])
+    initials = "".join(part[0] for part in name.split()[:2]).upper()
+
+    css_class = "teal" if color == "teal" else ""
+
+    st.html(f"""
+    <div class="fa-player {css_class}">
+        <div class="fa-player-avatar">{escape(initials)}</div>
+        <div>
+            <div class="fa-eyebrow">Player Profile</div>
+            <div class="fa-player-name">{escape(name)}</div>
+            <div class="fa-subtitle">
+                {escape(str(profile["team"]))} · ID {int(profile["player_id"])}
+            </div>
+            <div class="fa-subtitle">
+                {int(profile["minutes_played"])} minutos em campo
+            </div>
+        </div>
+    </div>
+    """)
+
+PLAYER_METRICS = {
+    "minutes_played": "Minutos jogados",
+    "goals": "Gols",
+    "assists": "Assistências",
+    "shots": "Finalizações",
+    "passes": "Passes",
+    "completed_passes": "Passes certos",
+    "pass_accuracy": "Precisão dos passes",
+    "tackles": "Tentativas de desarme",
+    "interceptions": "Interceptações",
+    "yellow_cards": "Cartões amarelos",
+    "red_cards": "Cartões vermelhos"
+}
+
+
+def render_player_comparison(player_a, player_b):
+    """Exibe barras comparativas entre dois jogadores."""
+
+    rows = []
+
+    for metric, label in PLAYER_METRICS.items():
+
+        a = float(player_a[metric])
+        b = float(player_b[metric])
+
+        maximum = max(a, b, 1)
+
+        width_a = a / maximum * 100
+        width_b = b / maximum * 100
+
+        if metric == "pass_accuracy":
+            value_a = f"{a:.2f}%"
+            value_b = f"{b:.2f}%"
+        else:
+            value_a = str(int(a))
+            value_b = str(int(b))
+
+        rows.append(f"""
+        <div class="fa-compare-row">
+            <div class="fa-compare-labels">
+                <span class="fa-compare-left">{value_a}</span>
+                <span>{label}</span>
+                <span class="fa-compare-right">{value_b}</span>
+            </div>
+
+            <div class="fa-compare-bars">
+                <div class="fa-bar-track fa-bar-left">
+                    <div class="fa-bar-fill"
+                         style="width:{width_a}%;background:#8B5CF6">
+                    </div>
+                </div>
+                <div class="fa-bar-track">
+                    <div class="fa-bar-fill"
+                         style="width:{width_b}%;background:#2DD4BF">
+                    </div>
+                </div>
+            </div>
+        </div>
+        """)
+
+    st.html("".join(rows))

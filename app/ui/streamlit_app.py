@@ -4,8 +4,8 @@ from app.core.analytics import (get_key_events, get_player_stats, get_player_pro
 from app.core.llm import summarize_match, narrate_match
 from app.agent.react_agent import ask_match
 
-from app.ui.components import (load_styles, render_header, render_scoreboard, render_kpis)
-from app.ui.charts import (shot_map, team_comparison, match_timeline, player_ranking)
+from app.ui.components import (load_styles, render_header, render_scoreboard, render_kpis, render_player_card, render_player_comparison)
+from app.ui.charts import (shot_map, team_comparison, match_timeline, player_ranking, passing_chart, player_radar)
 
 st.set_page_config(page_title="Football Match Analytics", page_icon="⚽", layout="wide")
 
@@ -228,26 +228,53 @@ with tab_players:
     )
 
     if player_id is not None:
+
         profile = get_player_profile(match_id, player_id)
 
-        st.markdown(f"### {profile['player']}")
-        st.caption(profile["team"])
+        render_player_card(profile)
 
-        col1, col2, col3, col4 = st.columns(4)
+        render_kpis(goals=profile["goals"], shots=profile["shots"], assists=profile["assists"], cards=profile["yellow_cards"] + profile["red_cards"])
 
-        col1.metric("Minutos", profile["minutes_played"])
-        col2.metric("Gols", profile["goals"])
-        col3.metric("Passes", profile["passes"])
-        col4.metric("Finalizações", profile["shots"])
+        col_left, col_right = st.columns(2)
 
-        st.json(profile, expanded=True)
+        with col_left:
+            with st.container(border=True):
+
+                st.subheader("Distribuição de passes")
+
+                st.plotly_chart(
+                    passing_chart(profile),
+                    width="stretch",
+                    theme=None,
+                    key="player_passing_chart"
+                )
+
+                c1, c2 = st.columns(2)
+
+                c1.metric("Passes realizados", profile["passes"])
+                c2.metric("Passes certos", profile["completed_passes"])
+
+        with col_right:
+            with st.container(border=True):
+
+                st.subheader("Desempenho defensivo")
+
+                c1, c2 = st.columns(2)
+
+                c1.metric("Tentativas de desarme", profile["tackles"], border=True)
+                c2.metric("Interceptações", profile["interceptions"], border=True)
+
+                c3, c4 = st.columns(2)
+
+                c3.metric("Cartões amarelos", profile["yellow_cards"], border=True)
+                c4.metric("Cartões vermelhos", profile["red_cards"], border=True)
 
 
 # Aba 3 — Comparação
 
 with tab_comparison:
 
-    st.subheader("Comparação entre jogadores")
+    st.subheader("Comparação de desempenho")
 
     col1, col2 = st.columns(2)
 
@@ -272,17 +299,46 @@ with tab_comparison:
             st.warning("Selecione dois jogadores diferentes.")
 
         else:
-            comparison = compare_players(
-                match_id,
-                player_1,
-                player_2
-            )
 
-            st.dataframe(
-                comparison.drop(columns=["player_id"]),
-                hide_index=True,
-                width="stretch"
-            )
+            comparison = compare_players(match_id, player_1, player_2)
+
+            player_a, player_b = comparison.to_dict(orient="records")
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                render_player_card(player_a, "purple")
+
+            with col2:
+                render_player_card(player_b, "teal")
+
+            col_radar, col_stats = st.columns([1, 1])
+
+            with col_radar:
+                with st.container(border=True):
+
+                    st.subheader("Radar de desempenho")
+
+                    st.plotly_chart(
+                        player_radar(comparison, stats),
+                        width="stretch",
+                        theme=None,
+                        key="comparison_radar"
+                    )
+
+                    st.caption(
+                        "Valores normalizados pelo maior resultado da partida. "
+                        "A precisão dos passes utiliza uma escala percentual."
+                    )
+
+            with col_stats:
+                with st.container(border=True):
+
+                    st.subheader("Comparação estatística")
+
+                    render_player_comparison(player_a, player_b)
+
+    st.caption("A comparação utiliza números absolutos da partida, sem ajuste pelo tempo jogado.")
 
 
 # Aba 4 — Narração

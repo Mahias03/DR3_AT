@@ -401,3 +401,111 @@ def player_ranking(stats, metric, label, teams):
     )
 
     return style_chart(fig, height=330)
+
+def passing_chart(profile):
+    """Exibe a proporção de passes certos e incompletos."""
+
+    completed = profile["completed_passes"]
+    incomplete = profile["passes"] - completed
+
+    fig = go.Figure()
+
+    if profile["passes"] == 0:
+        fig.add_annotation(text="Nenhum passe registrado", showarrow=False)
+        return style_chart(fig, height=300)
+
+    fig.add_trace(go.Pie(
+        labels=["Passes certos", "Passes incompletos"],
+        values=[completed, incomplete],
+        hole=0.78,
+        marker=dict(colors=[PURPLE, GRID]),
+        textinfo="none",
+        sort=False,
+        hovertemplate="%{label}: %{value}<extra></extra>"
+    ))
+
+    fig.add_annotation(
+        text=f"<b>{profile['pass_accuracy']:.1f}%</b>",
+        x=0.5,
+        y=0.5,
+        showarrow=False,
+        font=dict(size=28, color=TEXT)
+    )
+
+    return style_chart(fig, height=300)
+
+def player_radar(comparison, stats):
+    """Compara jogadores em uma escala normalizada."""
+
+    metrics = {
+        "goals": "Gols",
+        "shots": "Finalizações",
+        "passes": "Passes",
+        "pass_accuracy": "Precisão",
+        "tackles": "Desarmes",
+        "interceptions": "Interceptações"
+    }
+
+    active = stats[stats["minutes_played"] > 0]
+
+    labels = list(metrics.values())
+
+    fig = go.Figure()
+
+    colors = [PURPLE, TEAL]
+
+    fills = [
+        "rgba(139,92,246,0.20)",
+        "rgba(45,212,191,0.20)"
+    ]
+
+    for i, player in enumerate(comparison.to_dict(orient="records")):
+
+        values = []
+        raw_values = []
+
+        for metric in metrics:
+
+            value = float(player[metric])
+
+            if metric == "pass_accuracy":
+                maximum = 100
+            else:
+                maximum = max(float(active[metric].max()), 1)
+
+            values.append(value / maximum * 100)
+
+            raw_values.append(
+                f"{value:.2f}%" if metric == "pass_accuracy" else str(int(value))
+            )
+
+        fig.add_trace(go.Scatterpolar(
+            r=values + [values[0]],
+            theta=labels + [labels[0]],
+            customdata=raw_values + [raw_values[0]],
+            name=player["player"],
+            fill="toself",
+            fillcolor=fills[i],
+            line=dict(color=colors[i], width=2),
+            marker=dict(size=6),
+            hovertemplate="%{theta}: %{customdata}<extra></extra>"
+        ))
+
+    style_chart(fig, height=400)
+
+    fig.update_layout(
+        polar=dict(
+            bgcolor=PANEL,
+            radialaxis=dict(
+                range=[0, 100],
+                showticklabels=False,
+                gridcolor=GRID
+            ),
+            angularaxis=dict(gridcolor=GRID)
+        ),
+        margin=dict(l=55, r=55, t=40, b=60)
+    )
+
+    
+    
+    return fig
