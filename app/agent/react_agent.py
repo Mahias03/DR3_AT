@@ -37,11 +37,7 @@ Instruções:
 - Não apresente estatísticas absolutas como uma avaliação definitiva da qualidade de um jogador.
 """.strip()
 
-    return create_agent(
-        model=get_llm(),
-        tools=tools,
-        system_prompt=system_prompt
-    )
+    return create_agent(model=get_llm(), tools=tools, system_prompt=system_prompt)
 
 
 def ask_match(match_id: int, question: str) -> dict:

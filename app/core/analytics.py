@@ -268,11 +268,7 @@ def get_player_profile(match_id: int, player_id: int) -> dict:
 
     return player.to_dict(orient="records")[0]
 
-def compare_players(
-    match_id: int,
-    player_id_1: int,
-    player_id_2: int
-) -> pd.DataFrame:
+def compare_players(match_id: int, player_id_1: int, player_id_2: int) -> pd.DataFrame:
     """Compara as estatísticas de dois jogadores."""
 
     if player_id_1 == player_id_2:

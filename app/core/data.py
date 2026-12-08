@@ -1,9 +1,8 @@
+import warnings
 from functools import lru_cache
 
 import pandas as pd
 from statsbombpy import sb
-
-import warnings
 from statsbombpy.api_client import NoAuthWarning
 
 warnings.filterwarnings("ignore", category=NoAuthWarning)
@@ -17,10 +16,7 @@ def get_competitions() -> pd.DataFrame:
 @lru_cache(maxsize=32)
 def get_matches(competition_id: int, season_id: int) -> pd.DataFrame:
     """Retorna as partidas de uma competição e temporada."""
-    return sb.matches(
-        competition_id=competition_id,
-        season_id=season_id
-    )
+    return sb.matches(competition_id=competition_id, season_id=season_id)
 
 
 @lru_cache(maxsize=32)

@@ -27,9 +27,7 @@ def root():
     tags=["Partidas"],
     summary="Gerar resumo da partida"
 )
-def match_summary(
-    request: Annotated[MatchRequest, Query()]
-):
+def match_summary(request: Annotated[MatchRequest, Query()]):
     try:
         summary = summarize_match(request.match_id)
 
@@ -50,14 +48,9 @@ def match_summary(
     tags=["Jogadores"],
     summary="Consultar perfil de jogador"
 )
-def player_profile(
-    request: Annotated[PlayerRequest, Query()]
-):
+def player_profile(request: Annotated[PlayerRequest, Query()]):
     try:
-        return get_player_profile(
-            request.match_id,
-            request.player_id
-        )
+        return get_player_profile(request.match_id, request.player_id)
 
     except ValueError as exc:
         if str(exc) == "Jogador não encontrado nesta partida.":
@@ -83,14 +76,9 @@ def player_profile(
     tags=["Partidas"],
     summary="Gerar narração personalizada"
 )
-def match_narration(
-    request: Annotated[NarrationRequest, Query()]
-):
+def match_narration(request: Annotated[NarrationRequest, Query()]):
     try:
-        narration = narrate_match(
-            request.match_id,
-            request.style
-        )
+        narration = narrate_match(request.match_id, request.style)
 
         return {
             "match_id": request.match_id,

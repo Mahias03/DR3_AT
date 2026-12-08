@@ -1,12 +1,7 @@
 import pytest
 
 from app.core.data import get_events
-from app.core.analytics import (
-    get_key_events,
-    get_player_stats,
-    get_player_profile,
-    compare_players
-)
+from app.core.analytics import (get_key_events, get_player_stats, get_player_profile, compare_players)
 
 
 MATCH_ID = 8658

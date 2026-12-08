@@ -3,7 +3,6 @@ from functools import lru_cache
 
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
-from app.core.prompts import (build_match_context, build_summary_prompt)
 from app.core.prompts import (build_match_context, build_summary_prompt, build_narration_prompt, NARRATION_STYLES)
 
 load_dotenv()
@@ -21,10 +20,7 @@ def get_llm():
     if not model:
         raise ValueError("Modelo Gemini não configurado.")
 
-    return ChatGoogleGenerativeAI(
-        model=model,
-        api_key=api_key
-    )
+    return ChatGoogleGenerativeAI(model=model, api_key=api_key)
 
 
 def extract_text(content) -> str:

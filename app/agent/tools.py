@@ -147,28 +147,18 @@ def create_match_tools(match_id: int):
             return {"erro": str(exc)}
 
     @tool
-    def comparar_jogadores(
-        jogador_1: str,
-        jogador_2: str
-    ) -> list | dict:
+    def comparar_jogadores(jogador_1: str, jogador_2: str) -> list | dict:
         """Compara as estatísticas de dois jogadores pelo nome."""
 
         try:
             id_1 = find_player_id(match_id, jogador_1)
             id_2 = find_player_id(match_id, jogador_2)
 
-            comparison = compare_players(
-                match_id, id_1, id_2
-            )
+            comparison = compare_players(match_id, id_1, id_2)
 
             return comparison.to_dict(orient="records")
 
         except ValueError as exc:
             return {"erro": str(exc)}
 
-    return [
-        consultar_eventos,
-        ranking_jogadores,
-        consultar_jogador,
-        comparar_jogadores
-    ]
+    return [consultar_eventos, ranking_jogadores, consultar_jogador, comparar_jogadores]

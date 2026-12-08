@@ -129,19 +129,12 @@ def test_player_not_found(monkeypatch):
         ("/match_narration", "narrate_match")
     ]
 )
-def test_external_service_error(
-    monkeypatch, endpoint, function_name
-):
+def test_external_service_error(monkeypatch, endpoint, function_name):
     def unavailable(*args):
         raise RuntimeError("Serviço indisponível.")
 
-    monkeypatch.setattr(
-        api, function_name, unavailable
-    )
+    monkeypatch.setattr(api, function_name, unavailable)
 
-    response = client.get(
-        endpoint,
-        params={"match_id": 8658}
-    )
+    response = client.get(endpoint, params={"match_id": 8658})
 
     assert response.status_code == 502
