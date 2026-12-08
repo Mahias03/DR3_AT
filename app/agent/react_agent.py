@@ -31,8 +31,10 @@ Instruções:
 - Considere os desarmes como tentativas de desarme.
 - Não confunda ausência de eventos com jogador inexistente.
 - Não responda perguntas sobre outras partidas.
-- Responda em português brasileiro, de maneira clara
-  e objetiva.
+- Responda em português brasileiro, de maneira clara e objetiva.
+- Em gols contra, diferencie o autor do gol da equipe beneficiada.
+- Nas substituições, identifique corretamente quem saiu e quem entrou.
+- Não apresente estatísticas absolutas como uma avaliação definitiva da qualidade de um jogador.
 """.strip()
 
     return create_agent(

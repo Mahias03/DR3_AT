@@ -2,6 +2,37 @@ import pandas as pd
 
 from app.core.data import get_events, get_lineups
 
+def find_own_goal_author(events, row):
+    """Identifica o autor de um gol contra."""
+
+    candidates = events[
+        (events["type"] == "Own Goal Against")
+        & (events["period"] == row.period)
+        & (events["team"] != row.team)
+    ]
+
+    related = getattr(row, "related_events", None)
+
+    if isinstance(related, list):
+        linked = candidates[candidates["id"].isin(related)]
+
+        if not linked.empty:
+            candidates = linked
+        else:
+            candidates = candidates[
+                (candidates["minute"] == row.minute)
+                & (candidates["second"] == row.second)
+            ]
+
+    else:
+        candidates = candidates[
+            (candidates["minute"] == row.minute)
+            & (candidates["second"] == row.second)
+        ]
+
+    authors = candidates["player"].dropna().unique()
+
+    return str(authors[0]) if len(authors) == 1 else ""
 
 def get_key_events(match_id: int) -> pd.DataFrame:
     """Identifica os principais eventos de uma partida."""
@@ -17,6 +48,7 @@ def get_key_events(match_id: int) -> pd.DataFrame:
 
         event = None
         detail = ""
+        player_name = row.player if pd.notna(row.player) else ""
 
         if row.type == "Shot":
             outcome = getattr(row, "shot_outcome", "")
@@ -30,7 +62,12 @@ def get_key_events(match_id: int) -> pd.DataFrame:
 
         elif row.type == "Own Goal For":
             event = "Gol contra"
-            detail = "Gol contra a favor da equipe"
+            player_name = find_own_goal_author(events, row)
+
+            detail = (
+                f"Gol contra de {player_name} a favor de {row.team}"
+                if player_name else "Gol contra a favor da equipe"
+            )
 
         elif row.type == "Pass":
             assist = getattr(row, "pass_goal_assist", False)
@@ -54,7 +91,7 @@ def get_key_events(match_id: int) -> pd.DataFrame:
             replacement = getattr(
                 row, "substitution_replacement", ""
             )
-            detail = f"Entrada: {replacement}"
+            detail = f"Sai: {player_name} | Entra: {replacement if pd.notna(replacement) else 'Não identificado'}"
 
         if event is not None:
             records.append({
@@ -62,7 +99,7 @@ def get_key_events(match_id: int) -> pd.DataFrame:
                 "minute": row.minute,
                 "second": row.second,
                 "team": row.team,
-                "player": row.player if pd.notna(row.player) else "",
+                "player": player_name,
                 "event": event,
                 "detail": detail if pd.notna(detail) else ""
             })

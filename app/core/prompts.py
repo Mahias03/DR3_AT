@@ -53,6 +53,26 @@ Instruções:
 - Considere gols contra como gols da equipe beneficiada.
 - Não confunda finalizações com gols.
 - Caso uma informação não esteja disponível, não a invente.
+- Em gols contra, a coluna team representa a equipe beneficiada,
+  enquanto player representa o autor do gol contra, quando identificado.
+- Nas substituições, respeite explicitamente as indicações de quem sai
+  e de quem entra.
+- Não invente causas, estratégias, intenções ou características das jogadas.
+- Não confunda eventos consecutivos como se fossem uma única ação.
+- Mencione apenas os minutos dos acontecimentos, sem citar os segundos.
+- Utilize os minutos registrados nos dados, sem arredondamentos.
+- Evite repetir expressões temporais desnecessariamente.
+- Agrupe acontecimentos secundários para manter a fluidez do texto.
+- Priorize uma narrativa natural, evitando uma enumeração mecânica dos eventos.
+- Preserve a ordem cronológica dos acontecimentos.
+- Não mencione o ID da partida no texto gerado.
+- Comece diretamente pelo conteúdo, sem se apresentar como analista.
+- Traduza os nomes das seleções para português quando houver tradução conhecida.
+- Preserve os nomes próprios dos jogadores.
+- Selecione apenas os acontecimentos mais relevantes.
+- Não enumere todos os eventos disponíveis.
+- Respeite o limite de 250 palavras.
+- Revise a gramática e evite expressões redundantes.
 
 DADOS DA PARTIDA:
 
@@ -109,6 +129,26 @@ Instruções:
 - Trate cada finalização como um evento distinto.
 - No estilo técnico, priorize informações objetivas e evite expressões emocionais.
 - No estilo humorístico, utilize humor sem modificar os fatos.
+- Em gols contra, a coluna team representa a equipe beneficiada,
+  enquanto player representa o autor do gol contra, quando identificado.
+- Nas substituições, respeite explicitamente as indicações de quem sai
+  e de quem entra.
+- Não invente causas, estratégias, intenções ou características das jogadas.
+- Não confunda eventos consecutivos como se fossem uma única ação.
+- Mencione apenas os minutos dos acontecimentos, sem citar os segundos.
+- Utilize os minutos registrados nos dados, sem arredondamentos.
+- Evite repetir expressões temporais desnecessariamente.
+- Agrupe acontecimentos secundários para manter a fluidez do texto.
+- Priorize uma narrativa natural, evitando uma enumeração mecânica dos eventos.
+- Preserve a ordem cronológica dos acontecimentos.
+- Não mencione o ID da partida no texto gerado.
+- Comece diretamente pelo conteúdo, sem se apresentar como analista.
+- Traduza os nomes das seleções para português quando houver tradução conhecida.
+- Preserve os nomes próprios dos jogadores.
+- Selecione apenas os acontecimentos mais relevantes.
+- Não enumere todos os eventos disponíveis.
+- Respeite o limite de 250 palavras.
+- Revise a gramática e evite expressões redundantes.
 
 DADOS DA PARTIDA:
 
