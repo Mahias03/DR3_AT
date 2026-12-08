@@ -87,3 +87,27 @@ def test_invalid_player():
 def test_invalid_match():
     with pytest.raises(ValueError):
         get_events(-1)
+
+@pytest.mark.parametrize(
+    "match_id, author, team",
+    [
+        (8658, "Mario Mandžukić", "France"),
+        (8650, "Fernando Luiz Roza", "Belgium")
+    ]
+)
+def test_own_goal_author(match_id, author, team):
+    events = get_key_events(match_id)
+    own_goals = events[events["event"] == "Gol contra"]
+
+    assert len(own_goals) == 1
+    assert own_goals.iloc[0]["player"] == author
+    assert own_goals.iloc[0]["team"] == team
+
+
+def test_substitution_details():
+    events = get_key_events(8658)
+    substitutions = events[events["event"] == "Substituição"]
+
+    assert len(substitutions) == 5
+    assert substitutions["detail"].str.contains("Sai:").all()
+    assert substitutions["detail"].str.contains("Entra:").all()
